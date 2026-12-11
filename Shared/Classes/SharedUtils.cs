@@ -4,7 +4,6 @@ using Logging;
 using Windows.ApplicationModel.Core;
 using Windows.Media.Core;
 using Windows.Media.Playback;
-using Windows.Phone.Devices.Notification;
 using Windows.UI.Core;
 
 namespace Shared.Classes
@@ -144,10 +143,8 @@ namespace Shared.Classes
         /// <param name="duration">How long should the vibration persist. Max 5 seconds.</param>
         public static void VibratePress(TimeSpan duration)
         {
-            if (DeviceFamilyHelper.SupportsVibration())
-            {
-                VibrationDevice.GetDefault().Vibrate(duration);
-            }
+            // ponytail: no-op, WindowsMobile extension SDK reference removed
+            // for target 19041; restore via VibrationDevice if needed.
             Logger.Debug("Vibration not supported.");
         }
 
