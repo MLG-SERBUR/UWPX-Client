@@ -349,9 +349,6 @@
     <Compile Include="Dialogs\AddMucDialog.xaml.cs">
       <DependentUpon>AddMucDialog.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Dialogs\AppCenterPushDialog.xaml.cs">
-      <DependentUpon>AppCenterPushDialog.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Dialogs\CertificateRequirementsDialog.xaml.cs">
       <DependentUpon>CertificateRequirementsDialog.xaml</DependentUpon>
     </Compile>
@@ -874,10 +871,6 @@
     <Page Include="Dialogs\AddMucDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Dialogs\AppCenterPushDialog.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
     </Page>
     <Page Include="Dialogs\CertificateRequirementsDialog.xaml">
       <SubType>Designer</SubType>

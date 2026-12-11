@@ -6,7 +6,6 @@ using Data_Manager2.Classes.DBManager;
 using Data_Manager2.Classes.DBTables;
 using Data_Manager2.Classes.Toast;
 using Logging;
-using Microsoft.AppCenter.Push;
 using Shared.Classes;
 using UWPX_UI.Dialogs;
 using UWPX_UI.Pages;
@@ -106,7 +105,7 @@ namespace UWPX_UI
                 Window.Current.Content = rootFrame;
             }
 
-            ExtendedSplashScreenPage extendedSplashScreen = new ExtendedSplashScreenPage(args, rootFrame, Push_PushNotificationReceived);
+            ExtendedSplashScreenPage extendedSplashScreen = new ExtendedSplashScreenPage(args, rootFrame);
             rootFrame.Content = extendedSplashScreen;
 
             Window.Current.Activate();
@@ -285,36 +284,6 @@ namespace UWPX_UI
             throw new Exception("Failed to load Page " + e.SourcePageType.FullName);
         }
 
-        private async void Push_PushNotificationReceived(object sender, PushNotificationReceivedEventArgs e)
-        {
-            // Add the notification message and title to the message:
-            StringBuilder pushSummary = new StringBuilder("Push notification received:\n");
-            pushSummary.Append($"\tNotification title: {e.Title}\n");
-            pushSummary.Append($"\tMessage: {e.Message}");
-
-            // If there is custom data associated width the notification, print the entries:
-            if (e.CustomData != null)
-            {
-                pushSummary.Append("\n\tCustom data:\n");
-                foreach (string key in e.CustomData.Keys)
-                {
-                    pushSummary.Append($"\t\t{key} : {e.CustomData[key]}\n");
-                }
-            }
-
-            // Log notification summary:
-            Logger.Info(pushSummary.ToString());
-
-            // Show push dialog:
-            if (e.CustomData.TryGetValue("markdown", out string markdownText))
-            {
-                await CoreApplication.MainView.CoreWindow.Dispatcher.RunAsync(CoreDispatcherPriority.Normal, async () =>
-                {
-                    AppCenterPushDialog dialog = new AppCenterPushDialog(e.Title, markdownText);
-                    await UiUtils.ShowDialogAsync(dialog);
-                });
-            }
-        }
 
         private void App_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {

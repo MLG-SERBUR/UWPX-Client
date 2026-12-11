@@ -4,7 +4,6 @@ using Data_Manager2.Classes;
 using Data_Manager2.Classes.DBManager;
 using Data_Manager2.Classes.Toast;
 using Logging;
-using Microsoft.AppCenter.Push;
 using Shared.Classes;
 using UWPX_UI.Classes;
 using UWPX_UI.Dialogs;
@@ -26,18 +25,16 @@ namespace UWPX_UI.Pages
         #region --Attributes--
         private readonly IActivatedEventArgs ACTIVATION_ARGS;
         private readonly Frame ROOT_FRAME;
-        private readonly EventHandler<PushNotificationReceivedEventArgs> APP_CENTER_PUSH_CALLBACK;
         private SplashScreenImageScale curImageScale = SplashScreenImageScale.TINY;
         private double deviceScaleFactor;
 
         #endregion
         //--------------------------------------------------------Constructor:----------------------------------------------------------------\\
         #region --Constructors--
-        public ExtendedSplashScreenPage(IActivatedEventArgs args, Frame rootFrame, EventHandler<PushNotificationReceivedEventArgs> appCenterPushCallback)
+        public ExtendedSplashScreenPage(IActivatedEventArgs args, Frame rootFrame)
         {
             ACTIVATION_ARGS = args;
             ROOT_FRAME = rootFrame;
-            APP_CENTER_PUSH_CALLBACK = appCenterPushCallback;
             InitializeComponent();
 
             SetupSplashScreen();
@@ -150,9 +147,6 @@ namespace UWPX_UI.Pages
             // Setup window:
             UiUtils.SetupWindow(Application.Current);
 
-            // Setup App Center crashes, push:
-            AppCenterHelper.SetupAppCenter(APP_CENTER_PUSH_CALLBACK);
-
             // Perform app update tasks if necessary:
             await AppUpdateHelper.OnAppStartAsync();
 
@@ -167,11 +161,6 @@ namespace UWPX_UI.Pages
             // Init the chat background helper:
             ChatBackgroundHelper.INSTANCE.Init();
 
-            // Setup push server connection:
-            /*if (!Settings.getSettingBoolean(SettingsConsts.DISABLE_PUSH))
-            {
-                Push_App_Server.Classes.PushManager.init();
-            }*/
 
             // Connect to all clients:
             ConnectionHandler.INSTANCE.connectAll();

@@ -71,7 +71,6 @@ namespace UWPX_UI_Context.Classes.DataTemplates.Pages
             if (SetProperty(ref _Analytics, value, nameof(Analytics)))
             {
                 Settings.setSetting(SettingsConsts.DISABLE_ANALYTICS, !value);
-                Task.Run(async () => await AppCenterHelper.SetAnalyticsEnabledAsync(value));
             }
         }
 
@@ -80,7 +79,6 @@ namespace UWPX_UI_Context.Classes.DataTemplates.Pages
             if (SetProperty(ref _Crashreports, value, nameof(Crashreports)))
             {
                 Settings.setSetting(SettingsConsts.DISABLE_CRASH_REPORTING, !value);
-                Task.Run(async () => await AppCenterHelper.SetCrashesEnabledAsync(value));
             }
         }
 
