@@ -383,10 +383,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\AES_GCM\AES_GCM.vcxproj">
-      <Project>{6fe90c15-0d01-4659-a760-109a38ec892a}</Project>
-      <Name>AES_GCM</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Logging\Logging.csproj">
       <Project>{0c1fb090-4492-441d-b182-c999df71f917}</Project>
       <Name>Logging</Name>

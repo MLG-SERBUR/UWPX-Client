@@ -1,14 +1,15 @@
-﻿namespace XMPP_API.Classes.Crypto
+﻿using Windows.Security.Cryptography;
+using Windows.Security.Cryptography.Core;
+using Windows.Storage.Streams;
+
+namespace XMPP_API.Classes.Crypto
 {
     public class Aes128GcmCpp
     {
         //--------------------------------------------------------Attributes:-----------------------------------------------------------------\\
         #region --Attributes--
-        private const int IV_SIZE_BYTES = 12;
         private const int KEY_SIZE_BYTES = 16;
-        private const int AUTH_TAG_SIZE_BYTES = 16;
 
-        private readonly AES_GCM.AesGcmWrapper AES_GCM_WRAPPER_CPP;
         public byte[] key;
         public byte[] iv;
         public byte[] authTag;
@@ -16,41 +17,34 @@
         #endregion
         //--------------------------------------------------------Constructor:----------------------------------------------------------------\\
         #region --Constructors--
-        /// <summary>
-        /// Basic Constructor
-        /// </summary>
-        /// <history>
-        /// 22/09/2018 Created [Fabian Sauter]
-        /// </history>
         public Aes128GcmCpp()
         {
-            AES_GCM_WRAPPER_CPP = new AES_GCM.AesGcmWrapper();
             key = null;
             iv = null;
             authTag = null;
         }
 
         #endregion
-        //--------------------------------------------------------Set-, Get- Methods:---------------------------------------------------------\\
-        #region --Set-, Get- Methods--
-
-
-        #endregion
         //--------------------------------------------------------Misc Methods:---------------------------------------------------------------\\
         #region --Misc Methods (Public)--
         public byte[] encrypt(in byte[] data)
         {
-            byte[] ciphertext = new byte[AES_GCM_WRAPPER_CPP.calcEncryptSize((uint)data.Length)];
-            authTag = new byte[AUTH_TAG_SIZE_BYTES];
-            AES_GCM_WRAPPER_CPP.encrypt(ciphertext, authTag, data, key, iv);
+            EncryptedAndAuthenticatedData result = CryptographicEngine.EncryptAndAuthenticate(
+                CreateKey(), CryptographicBuffer.CreateFromByteArray(data),
+                CryptographicBuffer.CreateFromByteArray(iv), null);
+            CryptographicBuffer.CopyToByteArray(result.AuthenticationTag, out authTag);
+            CryptographicBuffer.CopyToByteArray(result.EncryptedData, out byte[] ciphertext);
             return ciphertext;
         }
 
         public byte[] decrypt(in byte[] ciphertext)
         {
-            byte[] data = new byte[AES_GCM_WRAPPER_CPP.calcDecryptSize((uint)ciphertext.Length)];
-            AES_GCM_WRAPPER_CPP.decrypt(data, authTag, ciphertext, key, iv);
-            return data;
+            IBuffer data = CryptographicEngine.DecryptAndAuthenticate(
+                CreateKey(), CryptographicBuffer.CreateFromByteArray(ciphertext),
+                CryptographicBuffer.CreateFromByteArray(iv),
+                CryptographicBuffer.CreateFromByteArray(authTag), null);
+            CryptographicBuffer.CopyToByteArray(data, out byte[] result);
+            return result;
         }
 
         /// <summary>
@@ -66,23 +60,17 @@
         /// </summary>
         public void generateIv()
         {
-            CryptoUtils.nextBytesSecureRandom(out iv, IV_SIZE_BYTES);
+            CryptoUtils.nextBytesSecureRandom(out iv, 12);
         }
 
         #endregion
 
         #region --Misc Methods (Private)--
-
-
-        #endregion
-
-        #region --Misc Methods (Protected)--
-
-
-        #endregion
-        //--------------------------------------------------------Events:---------------------------------------------------------------------\\
-        #region --Events--
-
+        private CryptographicKey CreateKey()
+        {
+            SymmetricKeyAlgorithmProvider provider = SymmetricKeyAlgorithmProvider.OpenAlgorithm(SymmetricAlgorithmNames.AesGcm);
+            return provider.CreateSymmetricKey(CryptographicBuffer.CreateFromByteArray(key));
+        }
 
         #endregion
     }
