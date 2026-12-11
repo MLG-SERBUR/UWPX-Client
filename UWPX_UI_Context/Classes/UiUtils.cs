@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Logging;
 using Windows.ApplicationModel.Core;
+using Windows.Foundation;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation.Metadata;
 using Windows.System;
@@ -249,15 +252,18 @@ namespace UWPX_UI_Context.Classes
                 CoreApplication.GetCurrentView().TitleBar.ExtendViewIntoTitleBar = true;
             }
 
-            // Mobile:
+            // Mobile: StatusBar is a Windows Mobile extension API.
+            // Accessed via reflection so no extension SDK reference
+            // is needed to compile (CI/VS2022 have none).
             if (IsStatusBarApiAvailable())
             {
-
-                StatusBar statusBar = StatusBar.GetForCurrentView();
+                object statusBar = GetStatusBar();
                 if (statusBar != null)
                 {
-                    statusBar.BackgroundColor = ThemeUtils.GetThemeResource<SolidColorBrush>("AppBackgroundAcrylicElementBrush", application.Resources).Color;
-                    statusBar.BackgroundOpacity = 1.0d;
+                    Type statusBarType = statusBar.GetType();
+                    statusBarType.GetProperty("BackgroundColor").SetValue(statusBar,
+                        ThemeUtils.GetThemeResource<SolidColorBrush>("AppBackgroundAcrylicElementBrush", application.Resources).Color);
+                    statusBarType.GetProperty("BackgroundOpacity").SetValue(statusBar, 1.0d);
                 }
             }
         }
@@ -364,7 +370,11 @@ namespace UWPX_UI_Context.Classes
         {
             if (ApiInformation.IsTypePresent("Windows.UI.ViewManagement.StatusBar"))
             {
-                await StatusBar.GetForCurrentView().HideAsync();
+                object statusBar = GetStatusBar();
+                if (statusBar != null)
+                {
+                    await ((IAsyncAction)statusBar.GetType().GetMethod("HideAsync").Invoke(statusBar, null)).AsTask();
+                }
             }
         }
 
@@ -375,8 +385,19 @@ namespace UWPX_UI_Context.Classes
         {
             if (ApiInformation.IsTypePresent("Windows.UI.ViewManagement.StatusBar"))
             {
-                await StatusBar.GetForCurrentView().ShowAsync();
+                object statusBar = GetStatusBar();
+                if (statusBar != null)
+                {
+                    await ((IAsyncAction)statusBar.GetType().GetMethod("ShowAsync").Invoke(statusBar, null)).AsTask();
+                }
             }
+
+        }
+
+        private static object GetStatusBar()
+        {
+            Type statusBarType = Type.GetType("Windows.UI.ViewManagement.StatusBar, Windows, Version=255.255.255.255, Culture=neutral, PublicKeyToken=null, ContentType=WindowsRuntime");
+            return statusBarType?.GetMethod("GetForCurrentView").Invoke(null, null);
         }
 
         #endregion
