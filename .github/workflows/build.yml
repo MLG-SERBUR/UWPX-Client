@@ -22,6 +22,17 @@ jobs:
             Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty Name
           Write-Host "TargetPlatformVersion override: $sdk"
           msbuild UWPX_UI\UWPX_UI.csproj /m /p:Configuration=Debug /p:Platform=ARM "/p:TargetPlatformVersion=$sdk" /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never
+      - name: Sign appx (self-signed, sideload)
+        shell: pwsh
+        run: |
+          $cert = New-SelfSignedCertificate -Type Custom -Subject "CN=8AFEBA0F-E085-403B-A05B-71A8952F40A3" -KeyUsage DigitalSignature -FriendlyName "UWPX CI sideload" -CertStoreLocation "Cert:\CurrentUser\My" -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          $pw = ConvertTo-SecureString "uwpx-ci" -AsPlainText -Force
+          Export-PfxCertificate -Cert $cert -FilePath cert.pfx -Password $pw | Out-Null
+          $appx = Get-ChildItem -Recurse -Filter "*_ARM_Debug.appx" | Select-Object -First 1
+          Export-Certificate -Cert $cert -FilePath (Join-Path $appx.DirectoryName "UWPX_CI.cer") | Out-Null
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\10.0.*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          & $signtool sign /fd SHA256 /f cert.pfx /p uwpx-ci $appx.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload appx
         if: always()
         uses: actions/upload-artifact@v4
