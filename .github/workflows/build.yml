@@ -21,7 +21,7 @@ jobs:
             Where-Object { $_.Name -le '10.0.22621.0' } |
             Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty Name
           Write-Host "TargetPlatformVersion override: $sdk"
-          msbuild UWPX_UI\UWPX_UI.csproj /m /p:Configuration=Debug /p:Platform=ARM "/p:TargetPlatformVersion=$sdk" /p:AppxPackageSigningEnabled=false /p:GenerateAppxPackageOnBuild=true /p:AppxBundle=Never
+          msbuild UWPX_UI\UWPX_UI.csproj /m /p:Configuration=Debug /p:Platform=ARM "/p:TargetPlatformVersion=$sdk" /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never
       - name: Upload appx
         if: always()
         uses: actions/upload-artifact@v4
