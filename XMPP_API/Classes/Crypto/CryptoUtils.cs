@@ -95,7 +95,7 @@ namespace XMPP_API.Classes.Crypto
         {
             byte[] passwordBytes = Encoding.UTF8.GetBytes(normalizedPassword);
             byte[] block = new byte[salt.Length + 4];
-            Buffer.BlockCopy(salt, 0, block, 0, salt.Length);
+            System.Buffer.BlockCopy(salt, 0, block, 0, salt.Length);
             block[block.Length - 1] = 1;
             byte[] u = HmacSha256(block, passwordBytes);
             byte[] result = (byte[])u.Clone();
