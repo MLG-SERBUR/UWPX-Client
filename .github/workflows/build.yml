@@ -1,0 +1,31 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    branches: [v022-w10m-15254]
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installed Windows SDKs
+        shell: pwsh
+        run: Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+      - uses: microsoft/setup-msbuild@v2
+      - name: Restore
+        run: nuget restore UWPX-Client.sln
+      - name: Build Debug ARM
+        shell: pwsh
+        run: |
+          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -Directory |
+            Where-Object { $_.Name -le '10.0.22621.0' } |
+            Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty Name
+          Write-Host "TargetPlatformVersion override: $sdk"
+          msbuild UWPX-Client.sln /m /p:Configuration=Debug /p:Platform=ARM "/p:TargetPlatformVersion=$sdk" /p:AppxPackageSigningEnabled=false /p:GenerateAppxPackageOnBuild=true /p:AppxBundle=Never
+      - name: Upload appx
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uwpx-debug-arm
+          path: '**/AppPackages/**'
+          if-no-files-found: ignore
