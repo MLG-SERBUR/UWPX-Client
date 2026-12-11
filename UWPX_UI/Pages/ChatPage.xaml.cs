@@ -83,11 +83,6 @@ namespace UWPX_UI.Pages
             await UiUtils.ShowDialogAsync(dialog);
         }
 
-        private void ManageBookmarks_abb_Click(object sender, RoutedEventArgs e)
-        {
-            UiUtils.NavigateToPage(typeof(ManageBookmarksPage));
-        }
-
         #endregion
 
         private void FilterClear_mfo_Click(object sender, RoutedEventArgs e)
