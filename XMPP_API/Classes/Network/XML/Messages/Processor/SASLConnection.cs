@@ -82,6 +82,11 @@ namespace XMPP_API.Classes.Network.XML.Messages.Processor
                 }
             }
             XMPPAccount sCC = XMPP_CONNECTION.account;
+            if (selected == "plain" && !sCC.CONNECTION_INFO.tlsConnected)
+            {
+                onSaslError("PLAIN SASL mechanism refused without TLS!", SASLState.NO_VALID_MECHANISM);
+                return;
+            }
             switch (selected)
             {
                 case "scram-sha-256":

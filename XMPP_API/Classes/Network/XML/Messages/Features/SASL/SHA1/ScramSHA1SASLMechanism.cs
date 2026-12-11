@@ -122,18 +122,26 @@ namespace XMPP_API.Classes.Network.XML.Messages.Features.SASL.SHA1
         {
             string clientFinalMessageBare = "c=biws,r=" + serverNonce;
             byte[] saltBytes = Convert.FromBase64String(saltBase64);
-            byte[] saltedPassword = CryptoUtils.Pbkdf2Sha1(PASSWORD_NORMALIZED, saltBytes, iterations);
+            byte[] saltedPassword = UseSha256
+                ? CryptoUtils.Pbkdf2Sha256(PASSWORD_NORMALIZED, saltBytes, iterations)
+                : CryptoUtils.Pbkdf2Sha1(PASSWORD_NORMALIZED, saltBytes, iterations);
 
-            byte[] clientKey = CryptoUtils.HmacSha1("Client Key", saltedPassword);
-            byte[] storedKey = CryptoUtils.SHA_1(clientKey);
+            byte[] clientKey = UseSha256
+                ? CryptoUtils.HmacSha256("Client Key", saltedPassword)
+                : CryptoUtils.HmacSha1("Client Key", saltedPassword);
+            byte[] storedKey = UseSha256 ? CryptoUtils.SHA_256(clientKey) : CryptoUtils.SHA_1(clientKey);
             string authMessage = clientFirstMsg + ',' + serverFirstMsg + ',' + clientFinalMessageBare;
 
-            byte[] clientSignature = CryptoUtils.HmacSha1(authMessage, storedKey);
+            byte[] clientSignature = UseSha256
+                ? CryptoUtils.HmacSha256(authMessage, storedKey)
+                : CryptoUtils.HmacSha1(authMessage, storedKey);
             byte[] clientProof = CryptoUtils.xor(clientKey, clientSignature);
             string clientFinalMessage = clientFinalMessageBare + ",p=" + Convert.ToBase64String(clientProof);
 
             return encodeStringBase64(clientFinalMessage);
         }
+
+        protected virtual bool UseSha256 => false;
 
         protected virtual bool isValidIterationsCount(int iters)
         {

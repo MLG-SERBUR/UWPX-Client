@@ -88,6 +88,45 @@ namespace XMPP_API.Classes.Crypto
             return hash(data, HashAlgorithmNames.Sha1);
         }
 
+        /// <summary>
+        /// RFC 2898 with Sha256 (32 byte output, for SCRAM-SHA-256)
+        /// </summary>
+        public static byte[] Pbkdf2Sha256(string normalizedPassword, byte[] salt, int iterations)
+        {
+            byte[] passwordBytes = Encoding.UTF8.GetBytes(normalizedPassword);
+            byte[] block = new byte[salt.Length + 4];
+            Buffer.BlockCopy(salt, 0, block, 0, salt.Length);
+            block[block.Length - 1] = 1;
+            byte[] u = HmacSha256(block, passwordBytes);
+            byte[] result = (byte[])u.Clone();
+            for (int i = 1; i < iterations; i++)
+            {
+                u = HmacSha256(u, passwordBytes);
+                for (int j = 0; j < result.Length; j++)
+                {
+                    result[j] ^= u[j];
+                }
+            }
+            return result;
+        }
+
+        public static byte[] HmacSha256(string data, byte[] key)
+        {
+            return HmacSha256(Encoding.UTF8.GetBytes(data), key);
+        }
+
+        public static byte[] HmacSha256(byte[] data, byte[] key)
+        {
+            HMACSHA256 hmac = new HMACSHA256(key);
+            hmac.Initialize();
+            return hmac.ComputeHash(data);
+        }
+
+        public static byte[] SHA_256(byte[] data)
+        {
+            return hash(data, HashAlgorithmNames.Sha256);
+        }
+
         public static byte[] xor(byte[] a, byte[] b)
         {
             byte[] output = new byte[b.Length];

@@ -44,6 +44,8 @@ namespace XMPP_API.Classes.Network.XML.Messages.Features.SASL.SHA256
         #endregion
 
         #region --Misc Methods (Protected)--
+        protected override bool UseSha256 => true;
+
         protected override bool isValidIterationsCount(int iters)
         {
             return iters >= 4096;
