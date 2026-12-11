@@ -265,15 +265,6 @@
     <Compile Include="Controls\IconTextBlockControl.xaml.cs">
       <DependentUpon>IconTextBlockControl.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Controls\IoT\BluetoothDeviceInfoControl.xaml.cs">
-      <DependentUpon>BluetoothDeviceInfoControl.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Controls\IoT\BluetoothScannerControl.xaml.cs">
-      <DependentUpon>BluetoothScannerControl.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Controls\IoT\IoTChatDetailsControl.xaml.cs">
-      <DependentUpon>IoTChatDetailsControl.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Controls\LoadingContentControl.xaml.cs">
       <DependentUpon>LoadingContentControl.xaml</DependentUpon>
     </Compile>
@@ -411,9 +402,6 @@
     </Compile>
     <Compile Include="Pages\MucInfoPage.xaml.cs">
       <DependentUpon>MucInfoPage.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Pages\RegisterIoTDevicePage.xaml.cs">
-      <DependentUpon>RegisterIoTDevicePage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\ChatPage.xaml.cs">
       <DependentUpon>ChatPage.xaml</DependentUpon>
@@ -595,6 +583,9 @@
     <PackageReference Include="Microsoft.Toolkit.Uwp.UI.Controls.DataGrid">
       <Version>4.0.0</Version>
     </PackageReference>
+    <PackageReference Include="ZXing.Net">
+      <Version>0.16.5</Version>
+    </PackageReference>
     <PackageReference Include="Microsoft.UI.Xaml">
       <Version>2.1.190606001</Version>
     </PackageReference>
@@ -771,18 +762,6 @@
     <Page Include="Controls\IconTextBlockControl.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
-    </Page>
-    <Page Include="Controls\IoT\BluetoothDeviceInfoControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Controls\IoT\BluetoothScannerControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Controls\IoT\IoTChatDetailsControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Controls\LoadingContentControl.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -964,10 +943,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Pages\RegisterIoTDevicePage.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Pages\ChatPage.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -1114,10 +1089,6 @@
       <Project>{0e93f94c-a663-4eb6-a6de-6a853d162375}</Project>
       <Name>Unicode</Name>
     </ProjectReference>
-    <ProjectReference Include="..\UWP XMPP Client\UWP XMPP Client.csproj">
-      <Project>{A89D7282-BA49-4E70-B39E-7DD3DAFAD0BB}</Project>
-      <Name>UWP XMPP Client</Name>
-    </ProjectReference>
     <ProjectReference Include="..\UWPX_UI_Context\UWPX_UI_Context.csproj">
       <Project>{b4eb6f7e-cb04-4392-87da-bfc242483065}</Project>
       <Name>UWPX_UI_Context</Name>
@@ -1125,10 +1096,6 @@
     <ProjectReference Include="..\XMPP_API\XMPP_API.csproj">
       <Project>{64b9a47f-d404-4d0b-a34a-bec280c5ff6b}</Project>
       <Name>XMPP_API</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\XMPP_API_IoT\XMPP_API_IoT.csproj">
-      <Project>{85ce85c2-f71e-4f58-9631-95d3b99eac69}</Project>
-      <Name>XMPP_API_IoT</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup />

@@ -6,7 +6,6 @@
       xmlns:controls="using:UWPX_UI.Controls"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:datatemplates="using:UWPX_UI_Context.Classes.DataTemplates"
-      xmlns:iot="using:UWPX_UI.Controls.IoT"
       xmlns:masterdetailsview="using:UWPX_UI.Controls.Toolkit.MasterDetailsView"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:selectors="using:UWPX_UI_Context.Classes.DataTemplates.Selectors"
@@ -29,14 +28,9 @@
                 <chat:ChatDetailsControl Chat="{x:Bind}"/>
             </DataTemplate>
 
-            <DataTemplate x:Key="DetailsIotTemplate"
-                          x:DataType="datatemplates:ChatDataTemplate">
-                <iot:IoTChatDetailsControl Chat="{x:Bind}"/>
-            </DataTemplate>
 
             <selectors:ChatDetailsDataTemplateSelector x:Key="ChatDetailsDataTemplateSelector"
-                                                       ChatsTemplate="{StaticResource DetailsChatTemplate}"
-                                                       IotTemplate="{StaticResource DetailsIotTemplate}"/>
+                                                       ChatsTemplate="{StaticResource DetailsChatTemplate}"/>
 
             <DataTemplate x:Key="NoItemsTemplate">
                 <Grid>
@@ -202,14 +196,6 @@
                                                 Text="Add Group Chat (MIX)">
                                     <MenuFlyoutItem.Icon>
                                         <FontIcon Glyph="&#xE902;"/>
-                                    </MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                                <MenuFlyoutSeparator/>
-                                <MenuFlyoutItem x:Name="registerIoTDevice_mfoi"
-                                                Click="RegisterIoTDevice_mfoi_Click"
-                                                Text="Register IoT Device">
-                                    <MenuFlyoutItem.Icon>
-                                        <FontIcon Glyph="&#xE957;"/>
                                     </MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
                             </MenuFlyout>

@@ -8,7 +8,6 @@ namespace UWPX_UI_Context.Classes.DataTemplates.Selectors
         //--------------------------------------------------------Attributes:-----------------------------------------------------------------\\
         #region --Attributes--
         public DataTemplate ChatsTemplate { get; set; }
-        public DataTemplate IotTemplate { get; set; }
 
         #endregion
         //--------------------------------------------------------Constructor:----------------------------------------------------------------\\
@@ -44,9 +43,6 @@ namespace UWPX_UI_Context.Classes.DataTemplates.Selectors
             {
                 switch (chat.Chat.chatType)
                 {
-                    case Data_Manager2.Classes.ChatType.IOT_DEVICE:
-                    case Data_Manager2.Classes.ChatType.IOT_HUB:
-                        return IotTemplate;
 
                     default:
                         return ChatsTemplate;
