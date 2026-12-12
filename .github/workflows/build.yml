@@ -8,20 +8,21 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Installed Windows SDKs
+      - name: Install Windows SDK 19041
         shell: pwsh
-        run: Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+        run: |
+          if (-not (Test-Path 'C:\Program Files (x86)\Windows Kits\10\Include\10.0.19041.0')) {
+            Invoke-WebRequest 'https://download.microsoft.com/download/4/d/2/4d2b7011-606a-467e-99b4-99550bf24ffc/windowssdk/winsdksetup.exe' -OutFile winsdksetup.exe
+            Start-Process .\winsdksetup.exe -ArgumentList '/features OptionId.UWPManaged /quiet /norestart /ceip off' -Wait
+          }
+          Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' | Select-Object -ExpandProperty Name
+          if (-not (Test-Path 'C:\Program Files (x86)\Windows Kits\10\Include\10.0.19041.0')) { exit 1 }
       - uses: microsoft/setup-msbuild@v2
       - name: Restore
         run: nuget restore UWPX-Client.sln
       - name: Build Debug ARM
         shell: pwsh
-        run: |
-          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -Directory |
-            Where-Object { $_.Name -le '10.0.22621.0' } |
-            Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty Name
-          Write-Host "TargetPlatformVersion override: $sdk"
-          msbuild UWPX_UI\UWPX_UI.csproj /m /p:Configuration=Debug /p:Platform=ARM "/p:TargetPlatformVersion=$sdk" /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never
+        run: msbuild UWPX_UI\UWPX_UI.csproj /m /p:Configuration=Debug /p:Platform=ARM /p:TargetPlatformVersion=10.0.19041.0 /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never
       - name: Sign appx (self-signed, sideload)
         shell: pwsh
         run: |
